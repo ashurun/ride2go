@@ -1,0 +1,29 @@
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Lock files
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Generated files
+*.min.js
+*.min.css
+*.map
+*.d.ts
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Misc
+.turbo/

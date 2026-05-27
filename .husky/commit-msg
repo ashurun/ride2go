@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Enforce conventional commit messages
+# Format: type(scope): description
+# Examples: feat(auth): add OTP verification
+#           fix(ride): resolve matching algorithm bug
+#           chore(deps): update dependencies
+
+npx --no -- commitlint --edit "$1"

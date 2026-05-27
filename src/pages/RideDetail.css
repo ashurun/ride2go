@@ -1,0 +1,379 @@
+.detail-page {
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
+  padding-top: var(--space-2xl);
+  position: sticky;
+  top: 0;
+  background: rgba(10, 22, 40, 0.95);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+}
+
+.detail-title {
+  flex: 1;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.share-btn {
+  color: var(--text-secondary);
+  padding: var(--space-sm);
+}
+
+/* Map Placeholder */
+.detail-map-placeholder {
+  background: var(--bg-secondary);
+  padding: var(--space-2xl) var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.map-route-visual {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  justify-content: center;
+}
+
+.map-city {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.map-dot-green, .map-dot-red {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.map-dot-green {
+  background: var(--success);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.map-dot-red {
+  background: var(--danger);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.map-route-line {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(to right, var(--success), var(--warning), var(--danger));
+  border-radius: 2px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  max-width: 200px;
+}
+
+.map-stop-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--warning);
+  border-radius: 50%;
+  border: 2px solid var(--bg-secondary);
+}
+
+.map-stats {
+  display: flex;
+  gap: var(--space-xl);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+/* Sections */
+.detail-section {
+  padding: var(--space-xl);
+  opacity: 0;
+}
+
+.detail-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--space-md);
+}
+
+/* Timeline */
+.detail-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.tl-item {
+  display: flex;
+  gap: var(--space-md);
+  min-height: 48px;
+}
+
+.tl-time {
+  font-weight: 600;
+  font-size: 0.875rem;
+  min-width: 56px;
+  padding-top: 2px;
+}
+
+.tl-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.tl-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.tl-dot-green { background: var(--success); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+.tl-dot-yellow { background: var(--warning); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+.tl-dot-red { background: var(--danger); box-shadow: 0 0 8px rgba(239,68,68,0.5); }
+
+.tl-line {
+  width: 2px;
+  flex: 1;
+  background: var(--border-glass);
+  min-height: 20px;
+}
+
+.tl-content {
+  padding-bottom: var(--space-lg);
+}
+
+.tl-city {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.tl-address {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Owner Card */
+.owner-card {
+  padding: var(--space-lg);
+}
+
+.owner-top {
+  display: flex;
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+
+.owner-info {
+  flex: 1;
+}
+
+.owner-name {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.owner-stats {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.owner-meta {
+  display: flex;
+  gap: var(--space-md);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  margin-top: var(--space-xs);
+}
+
+.owner-bio {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  padding: var(--space-md);
+  background: var(--bg-glass);
+  border-radius: var(--radius-sm);
+}
+
+/* Car Card */
+.car-card {
+  padding: var(--space-lg);
+}
+
+.car-info-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.car-icon {
+  font-size: 1.5rem;
+}
+
+.car-model {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.car-plate {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.car-features {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+/* Reviews */
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.review-card {
+  padding: var(--space-lg);
+}
+
+.review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-sm);
+}
+
+.review-author {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.review-rating {
+  display: flex;
+  gap: 1px;
+}
+
+.review-text {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.review-date {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  margin-top: var(--space-sm);
+  display: block;
+}
+
+/* Policy */
+.policy-card {
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.policy-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.policy-time {
+  color: var(--text-secondary);
+}
+
+.policy-fee {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.policy-free { color: var(--success); }
+.policy-warning { color: var(--warning); }
+.policy-danger { color: var(--danger); }
+
+/* Booking Bar */
+.booking-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(10, 22, 40, 0.97);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-glass);
+  z-index: 100;
+  padding: var(--space-lg) var(--space-xl);
+}
+
+.booking-bar-inner {
+  display: flex;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.booking-price-info {
+  flex: 1;
+}
+
+.booking-price-breakdown {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.booking-seat-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.booking-platform-fee {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.booking-seats-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.booking-confirm-btn {
+  white-space: nowrap;
+  padding: 14px 24px;
+  font-size: 1rem;
+}

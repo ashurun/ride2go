@@ -1,0 +1,443 @@
+##############################################################################
+# Ride2Go — Local Development Docker Compose
+# All infrastructure services + all microservices
+# Usage: docker compose up -d
+##############################################################################
+
+name: ride2go
+
+x-common-env: &common-env
+  ENVIRONMENT: development
+  DEBUG: "true"
+  LOG_LEVEL: info
+
+x-db-env: &db-env
+  DATABASE_URL: postgresql+asyncpg://ride2go:ride2go_pass@postgres:5432/ride2go
+
+x-redis-env: &redis-env
+  REDIS_URL: redis://:ride2go_redis@redis:6379/0
+
+x-kafka-env: &kafka-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+
+x-cors-env: &cors-env
+  CORS_ORIGINS: '["http://localhost:3000","http://localhost:3001","http://localhost:3002","http://localhost:5173","http://localhost:5174","http://localhost:5175"]'
+
+x-service-healthcheck: &service-healthcheck
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 30s
+
+services:
+
+  # ══════════════════════════════════════════════════════════════════
+  # INFRASTRUCTURE
+  # ══════════════════════════════════════════════════════════════════
+
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: ride2go-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ride2go
+      POSTGRES_PASSWORD: ride2go_pass
+      POSTGRES_DB: ride2go
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ride2go -d ride2go"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ride2go-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7-alpine
+    container_name: ride2go-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ride2go_redis
+      --appendonly yes
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "ride2go_redis", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ride2go-net
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: ride2go-zookeeper
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_LOG4J_ROOT_LOGLEVEL: WARN
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_logs:/var/lib/zookeeper/log
+    networks:
+      - ride2go-net
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: ride2go-kafka
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG4J_ROOT_LOGLEVEL: WARN
+      KAFKA_LOG_RETENTION_HOURS: 24
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - ride2go-net
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: ride2go-kafka-ui
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: ride2go-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - ride2go-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: ride2go-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ride2go_minio
+      MINIO_ROOT_PASSWORD: ride2go_minio_pass
+    volumes:
+      - minio_data:/data
+    command: minio server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ride2go-net
+
+  # ══════════════════════════════════════════════════════════════════
+  # MICROSERVICES
+  # ══════════════════════════════════════════════════════════════════
+
+  auth-service:
+    build:
+      context: ./services/auth
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-auth
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *db-env, *redis-env, *cors-env]
+      SERVICE_NAME: auth-service
+      DB_SCHEMA: auth
+      JWT_ALGORITHM: RS256
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: 15
+      JWT_REFRESH_TOKEN_EXPIRE_DAYS: 7
+      OTP_EXPIRY_MINUTES: 10
+      OTP_LENGTH: 6
+      # In production, use actual SMS provider
+      SMS_PROVIDER: mock
+    volumes:
+      - ./services/auth:/app
+      - /app/.venv
+    ports:
+      - "8001:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  user-profile-service:
+    build:
+      context: ./services/user-profile
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-user-profile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *db-env, *redis-env, *cors-env]
+      SERVICE_NAME: user-profile-service
+      DB_SCHEMA: user_profile
+      AUTH_SERVICE_URL: http://auth-service:8000
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ride2go_minio
+      MINIO_SECRET_KEY: ride2go_minio_pass
+      MINIO_BUCKET_PROFILES: ride2go-profiles
+    volumes:
+      - ./services/user-profile:/app
+      - /app/.venv
+    ports:
+      - "8002:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  ride-service:
+    build:
+      context: ./services/ride
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-ride
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *db-env, *redis-env, *kafka-env, *cors-env]
+      SERVICE_NAME: ride-service
+      DB_SCHEMA: ride
+      AUTH_SERVICE_URL: http://auth-service:8000
+      PRICING_SERVICE_URL: http://pricing-service:8000
+      TRACKING_SERVICE_URL: http://tracking-service:8000
+      NOTIFICATION_SERVICE_URL: http://notification-service:8000
+      DRIVER_SEARCH_RADIUS_KM: 5
+      DRIVER_REQUEST_TIMEOUT_SECONDS: 15
+    volumes:
+      - ./services/ride:/app
+      - /app/.venv
+    ports:
+      - "8003:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  pricing-service:
+    build:
+      context: ./services/pricing
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-pricing
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *db-env, *redis-env, *cors-env]
+      SERVICE_NAME: pricing-service
+      DB_SCHEMA: pricing
+      SURGE_CACHE_TTL_SECONDS: 60
+      PRICING_CACHE_TTL_SECONDS: 300
+    volumes:
+      - ./services/pricing:/app
+      - /app/.venv
+    ports:
+      - "8004:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  payment-service:
+    build:
+      context: ./services/payment
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-payment
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *db-env, *redis-env, *kafka-env, *cors-env]
+      SERVICE_NAME: payment-service
+      DB_SCHEMA: payment
+      PAYMENT_GATEWAY: mock
+      PAYMENT_GATEWAY_KEY: mock_key_dev
+      PAYMENT_GATEWAY_SECRET: mock_secret_dev
+    volumes:
+      - ./services/payment:/app
+      - /app/.venv
+    ports:
+      - "8005:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  tracking-service:
+    build:
+      context: ./services/tracking
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-tracking
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *redis-env, *kafka-env, *cors-env]
+      SERVICE_NAME: tracking-service
+      LOCATION_UPDATE_INTERVAL_SECONDS: 3
+      LOCATION_TTL_SECONDS: 30
+      ETA_CACHE_TTL_SECONDS: 30
+    volumes:
+      - ./services/tracking:/app
+      - /app/.venv
+    ports:
+      - "8006:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  notification-service:
+    build:
+      context: ./services/notification
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-notification
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *kafka-env, *cors-env]
+      SERVICE_NAME: notification-service
+      PUSH_PROVIDER: mock
+      EMAIL_PROVIDER: mock
+      SMS_PROVIDER: mock
+    volumes:
+      - ./services/notification:/app
+      - /app/.venv
+    ports:
+      - "8007:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  rating-service:
+    build:
+      context: ./services/rating
+      dockerfile: Dockerfile
+      target: development
+    container_name: ride2go-rating
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: [*common-env, *db-env, *kafka-env, *cors-env]
+      SERVICE_NAME: rating-service
+      DB_SCHEMA: rating
+    volumes:
+      - ./services/rating:/app
+      - /app/.venv
+    ports:
+      - "8008:8000"
+    <<: *service-healthcheck
+    networks:
+      - ride2go-net
+
+  # ══════════════════════════════════════════════════════════════════
+  # NGINX API GATEWAY
+  # ══════════════════════════════════════════════════════════════════
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: ride2go-gateway
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - ride-service
+      - pricing-service
+      - payment-service
+      - tracking-service
+      - notification-service
+      - rating-service
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+    ports:
+      - "80:80"
+    networks:
+      - ride2go-net
+
+networks:
+  ride2go-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  postgres_data:
+  redis_data:
+  zookeeper_data:
+  zookeeper_logs:
+  kafka_data:
+  minio_data:

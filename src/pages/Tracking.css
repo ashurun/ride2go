@@ -1,0 +1,440 @@
+.tracking-page {
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+.tracking-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
+  padding-top: var(--space-2xl);
+  position: sticky;
+  top: 0;
+  background: rgba(10, 22, 40, 0.95);
+  backdrop-filter: blur(12px);
+  z-index: 20;
+}
+
+.tracking-title {
+  flex: 1;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.sos-btn {
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  letter-spacing: 0.05em;
+}
+
+/* Map */
+.tracking-map {
+  position: relative;
+  height: 240px;
+  background: #0d1f35;
+  overflow: hidden;
+}
+
+.map-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+}
+
+.road-line {
+  position: absolute;
+  background: rgba(255,255,255,0.15);
+}
+
+.road-h1 { top: 40%; left: 0; right: 0; height: 2px; }
+.road-h2 { top: 70%; left: 0; right: 0; height: 1px; }
+.road-v1 { left: 35%; top: 0; bottom: 0; width: 1px; }
+
+.map-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  padding: 12px;
+}
+
+.grid-block {
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+}
+
+.route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Car marker */
+.car-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  transition: left 3s ease, top 3s ease;
+}
+
+.car-pulse {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.2);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.4); opacity: 0.2; }
+}
+
+.car-icon-wrap {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 2px 8px rgba(59,130,246,0.6));
+}
+
+/* ETA overlay */
+.map-eta-card {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  background: rgba(10, 22, 40, 0.9);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.eta-value {
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.eta-label {
+  font-size: 0.625rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Current location tag */
+.current-location-tag {
+  position: absolute;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 22, 40, 0.9);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-full);
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+/* Progress section */
+.trip-progress-section {
+  padding: var(--space-xl);
+  background: var(--bg-secondary);
+}
+
+.trip-endpoints {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.endpoint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 80px;
+}
+
+.endpoint-right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.ep-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ep-dot.green { background: var(--success); }
+.ep-dot.red { background: var(--danger); }
+
+.ep-city {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ep-time {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.trip-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.trip-bar-track {
+  width: 100%;
+  height: 6px;
+  background: var(--border-glass);
+  border-radius: 3px;
+  position: relative;
+  overflow: visible;
+}
+
+.trip-bar-fill {
+  height: 100%;
+  background: var(--accent-gradient);
+  border-radius: 3px;
+  transition: width 3s ease;
+}
+
+.trip-bar-car {
+  position: absolute;
+  top: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  font-size: 0.875rem;
+  transition: left 3s ease;
+}
+
+.trip-percent {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+/* Driver Card */
+.driver-card {
+  margin: var(--space-xl);
+  padding: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.driver-card-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.driver-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.driver-car {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 2px 0;
+}
+
+.driver-rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.star.filled { color: #F59E0B; }
+
+.driver-card-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.driver-action-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-glass);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.driver-action-btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+/* Chat Panel */
+.chat-panel {
+  margin: 0 var(--space-xl) var(--space-xl);
+  padding: var(--space-lg);
+  overflow: hidden;
+}
+
+.chat-messages {
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding-right: 4px;
+}
+
+.chat-bubble {
+  max-width: 80%;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-bubble p {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.bubble-time {
+  font-size: 0.625rem;
+  opacity: 0.6;
+}
+
+.bubble-driver {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-glass);
+  align-self: flex-start;
+  color: var(--text-secondary);
+}
+
+.bubble-me {
+  background: var(--accent-gradient);
+  align-self: flex-end;
+  color: #fff;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.chat-input {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.875rem;
+}
+
+.chat-send-btn {
+  width: 44px; height: 44px;
+  background: var(--accent-gradient);
+  border-radius: var(--radius-md);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Trip Updates */
+.trip-updates {
+  padding: 0 var(--space-xl) var(--space-xl);
+}
+
+.updates-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-md);
+}
+
+.update-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  font-size: 0.8125rem;
+}
+
+.update-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.update-time {
+  color: var(--text-muted);
+  margin-right: var(--space-sm);
+}
+
+.update-text {
+  color: var(--text-secondary);
+}
+
+/* Passengers */
+.tracking-passengers {
+  margin: 0 var(--space-xl);
+  padding: var(--space-lg);
+}
+
+.passengers-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-md);
+}
+
+.passengers-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.passenger-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.pax-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pax-pickup {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}

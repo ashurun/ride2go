@@ -1,0 +1,69 @@
+[tool.poetry]
+name = "auth-service"
+version = "1.0.0"
+description = "Authentication and authorization service for Ride2Go"
+authors = ["Ride2Go Team <team@ride2go.com>"]
+readme = "README.md"
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.109.0"
+uvicorn = {version = "^0.27.0", extras = ["standard"]}
+sqlalchemy = {version = "^2.0.0", extras = ["asyncio"]}
+asyncpg = "^0.29.0"
+alembic = "^1.13.0"
+pydantic = {version = "^2.5.0", extras = ["email"]}
+pydantic-settings = "^2.1.0"
+python-jose = {version = "^3.3.0", extras = ["cryptography"]}
+passlib = {version = "^1.7.4", extras = ["bcrypt"]}
+redis = {version = "^5.0.0", extras = ["hiredis"]}
+httpx = "^0.25.0"
+celery = {version = "^5.3.0", extras = ["redis"]}
+python-dotenv = "^1.0.0"
+structlog = "^24.1.0"
+pytest = "^7.4.0"
+pytest-asyncio = "^0.23.0"
+pytest-cov = "^4.1.0"
+httpx-mock = "^0.30.0"
+
+[tool.poetry.dev-dependencies]
+black = "^24.1.0"
+ruff = "^0.2.0"
+mypy = "^1.8.0"
+isort = "^5.13.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 100
+target-version = ['py312']
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+select = ["E", "F", "I", "N", "UP", "RUF"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+follow_imports = "normal"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = "test_*.py"
